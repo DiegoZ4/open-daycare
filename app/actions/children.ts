@@ -1,72 +1,115 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
 import {
+  // Real persistence (addChild/updateChild below) no longer touches the mock;
+  // `children` stays only for the in-memory linkParent flow (SPEC 05 mock).
   children,
-  deriveChildFields,
   initialsFromName,
   parentAvatarForIndex,
   parentsSummaryFor,
   parseAllergiesText,
 } from "@/app/data/children";
 import type { Parent } from "@/app/data/children";
-import { computeAgeES, currentMonthYearES, formatDateES } from "@/app/lib/date";
+import { toISODate } from "@/app/lib/date";
+import { createClient } from "@/utils/supabase/server";
 
 // Form input the modal sends after client-side validation. The date arrives
-// as ISO (parsed from the masked dd/mm/yyyy input); allergies as free text.
+// as ISO (parsed from the masked dd/mm/yyyy input); allergies as free text
+// (stored as typed, SPEC 10 decision) and the room as its DB id.
 export interface ChildFormInput {
   name: string;
   birthDateISO: string;
-  sala: string;
+  roomId: string;
   allergiesText: string;
   medicalNotes?: string;
 }
 
-// In-memory persistence (project decision): mutations to the exported mock
-// array + revalidatePath. Data resets when the dev server restarts; a real DB
-// replaces only this file, without touching the UI.
+// Real persistence (SPEC 10): inserts/updates against Supabase. RLS scopes
+// every write to the logged-in user's daycare (children_*_own_daycare
+// policies); client-side validation is still the first line (SPEC 04).
 
 /** Creates a child from the modal input and refreshes the children list. */
 export async function addChild(input: ChildFormInput): Promise<string> {
-  const derived = deriveChildFields({
-    name: input.name,
-    birthDateISO: input.birthDateISO,
-    sala: input.sala,
-    allergies: parseAllergiesText(input.allergiesText),
-  });
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
 
-  children.push({
-    ...derived,
-    name: input.name,
-    sala: input.sala,
-    allergies: parseAllergiesText(input.allergiesText),
-    birthDateISO: input.birthDateISO,
-    enrollment: currentMonthYearES(),
-    medicalNotes: input.medicalNotes,
-    parents: [],
-  });
+  // enrolled_at has no form field: it is the creation day (SPEC 10).
+  // photo_consent and status take their DB defaults (true / 'active').
+  const { data, error } = await supabase
+    .from("children")
+    .insert({
+      room_id: input.roomId,
+      full_name: input.name,
+      birth_date: input.birthDateISO,
+      enrolled_at: toISODate(),
+      medical_notes: input.medicalNotes ?? null,
+      allergy_tags: parseAllergiesText(input.allergiesText),
+    })
+    .select("id")
+    .single();
+
+  if (error || !data) {
+    // Surface the real Postgres/RLS error (dev overlay + server log) instead
+    // of swallowing it behind a generic message.
+    console.error("[addChild] Supabase error:", error);
+    throw new Error(
+      `No se pudo guardar el niño.${error ? ` (${error.code}: ${error.message})` : ""}`,
+    );
+  }
 
   revalidatePath("/children");
-  return derived.id;
+  return data.id;
 }
 
-/** Updates name/date/sala/allergies/notes of a child, preserving the rest. */
+/** Updates name/date/room/allergies/notes of a child, preserving the rest. */
 export async function updateChild(id: string, input: ChildFormInput): Promise<void> {
-  const child = children.find((candidate) => candidate.id === id);
-  if (!child) return;
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
 
-  child.name = input.name;
-  child.initials = initialsFromName(input.name);
-  child.sala = input.sala;
-  child.allergies = parseAllergiesText(input.allergiesText);
-  child.birthDateISO = input.birthDateISO;
-  child.birthDate = formatDateES(input.birthDateISO);
-  child.age = computeAgeES(input.birthDateISO);
-  child.medicalNotes = input.medicalNotes;
-  // parents, parentsSummary, enrollment, needsParentLink and avatar colors stay.
+  const { error } = await supabase
+    .from("children")
+    .update({
+      room_id: input.roomId,
+      full_name: input.name,
+      birth_date: input.birthDateISO,
+      medical_notes: input.medicalNotes ?? null,
+      allergy_tags: parseAllergiesText(input.allergiesText),
+    })
+    .eq("id", id);
+  // updated_at refreshes via the set_children_updated_at trigger (SPEC 10).
+
+  if (error) {
+    throw new Error("No se pudo actualizar el niño.");
+  }
 
   revalidatePath("/children");
   revalidatePath(`/children/${id}`);
+}
+
+/**
+ * Logical delete (SPEC 10): status → archived so the child leaves the list.
+ * RLS scopes the update to the user's daycare; the action redirects back to
+ * the list when done.
+ */
+export async function archiveChild(id: string): Promise<void> {
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+
+  const { error } = await supabase
+    .from("children")
+    .update({ status: "archived" })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error("No se pudo archivar el niño.");
+  }
+
+  revalidatePath("/children");
+  redirect("/children");
 }
 
 // Input the link-parent modal sends after client-side validation.

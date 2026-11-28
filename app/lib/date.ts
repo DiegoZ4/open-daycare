@@ -162,3 +162,17 @@ export function computeAgeES(iso: string): string {
 export function currentMonthYearES(date: Date = new Date()): string {
   return `${MONTHS_ES[date.getMonth()]} ${date.getFullYear()}`;
 }
+
+/** ISO "yyyy-mm-dd" → Spanish month/year: "nov 2026" (enrollment display). */
+export function monthYearES(iso: string): string {
+  const [year, month] = iso.split("-").map(Number);
+  if (!year || !month || month < 1 || month > 12) return iso;
+  return `${MONTHS_ES[month - 1]} ${year}`;
+}
+
+/** Local Date → ISO "yyyy-mm-dd" (no UTC shift; used for enrolled_at). */
+export function toISODate(date: Date = new Date()): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}

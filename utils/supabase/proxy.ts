@@ -5,24 +5,13 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export async function updateSession(request: NextRequest) {
-  // Optimistic auth redirects based on cookie presence only (no network
-  // checks in the proxy — Next.js 16 docs). The real defense is the
-  // server-side getUser() check in app/(staff)/layout.tsx.
-  const { pathname } = request.nextUrl;
-  const isPublicAuthRoute =
-    pathname === "/login" || pathname === "/activate-account";
-  const hasSessionCookie = request.cookies
-    .getAll()
-    .some(({ name }) => name.includes("-auth-token"));
+  // Auth redirects keyed on the REAL session state (SPEC 10 remediation):
+  // supabase.auth.getUser() refreshes expired tokens (updating the cookies
+  // below) and returns the user, so a stale/dead auth cookie can no longer
+  // ping-pong between this proxy's bounce and the layout guard's redirect
+  // (infinite reload loop when a session died with cookies present).
+  // getUser() with no session short-circuits locally — no network call.
 
-  if (!isPublicAuthRoute && !hasSessionCookie) {
-    return NextResponse.redirect(new URL("/login", request.nextUrl));
-  }
-  if (isPublicAuthRoute && hasSessionCookie) {
-    return NextResponse.redirect(new URL("/", request.nextUrl));
-  }
-
-  // Create an unmodified response
   let supabaseResponse = NextResponse.next({
     request: {
       headers: request.headers,
@@ -53,7 +42,21 @@ export async function updateSession(request: NextRequest) {
   // IMPORTANT: do not run code between createServerClient and supabase.auth.getUser().
   // Calling getUser() here refreshes expired auth tokens and persists the new
   // ones in cookies, keeping the session alive on every request.
-  await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+  const isPublicAuthRoute =
+    pathname === "/login" || pathname === "/activate-account";
+  const hasSession = user !== null;
+
+  if (!isPublicAuthRoute && !hasSession) {
+    return NextResponse.redirect(new URL("/login", request.nextUrl));
+  }
+  if (isPublicAuthRoute && hasSession) {
+    return NextResponse.redirect(new URL("/", request.nextUrl));
+  }
 
   return supabaseResponse
 }

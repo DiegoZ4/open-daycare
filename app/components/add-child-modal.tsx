@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { addChild, updateChild } from "@/app/actions/children";
-import { classrooms, type Child } from "@/app/data/children";
+import type { Child } from "@/app/data/children";
+import type { Room } from "@/app/lib/children";
 import { applyDateMask, applyDateMaskStrict, birthDateErrorES, isCompleteMaskedDate, parseDateES } from "@/app/lib/date";
 
 const LABEL_CLASS = "block text-[12px] font-extrabold tracking-[0.7px] text-[#94887B] mb-2";
@@ -24,15 +25,22 @@ interface FormErrors {
 export interface AddChildModalProps {
   mode: "create" | "edit";
   child?: Child; // edit mode only
+  rooms: Room[]; // real rooms of the user's daycare (SPEC 10)
   onClose: () => void;
 }
 
-export function AddChildModal({ mode, child, onClose }: AddChildModalProps) {
+export function AddChildModal({ mode, child, rooms, onClose }: AddChildModalProps) {
   const isEdit = mode === "edit" && child !== undefined;
+
+  // The comp preselects "Soles"; fall back to the first DB room.
+  const defaultRoomId =
+    rooms.find((room) => room.name === "Soles")?.id ?? rooms[0]?.id ?? "";
 
   const [name, setName] = useState(isEdit ? child.name : "");
   const [birthDate, setBirthDate] = useState(isEdit ? maskFromISO(child.birthDateISO) : "");
-  const [sala, setSala] = useState(isEdit ? child.sala : "Soles");
+  const [roomId, setRoomId] = useState(
+    isEdit ? (child.roomId ?? defaultRoomId) : defaultRoomId,
+  );
   const [allergiesText, setAllergiesText] = useState(isEdit ? child.allergies.join(", ") : "");
   const [medicalNotes, setMedicalNotes] = useState(isEdit ? (child.medicalNotes ?? "") : "");
   const [errors, setErrors] = useState<FormErrors>({});
@@ -55,7 +63,7 @@ export function AddChildModal({ mode, child, onClose }: AddChildModalProps) {
     const nextErrors: FormErrors = {
       name: name.trim() ? undefined : "El nombre es obligatorio.",
       birthDate: birthDateErrorES(birthDate) ?? undefined,
-      sala: sala ? undefined : "La sala es obligatoria.",
+      sala: roomId ? undefined : "La sala es obligatoria.",
     };
     if (nextErrors.name || nextErrors.birthDate || nextErrors.sala) {
       setErrors(nextErrors);
@@ -65,7 +73,7 @@ export function AddChildModal({ mode, child, onClose }: AddChildModalProps) {
     const input = {
       name: name.trim(),
       birthDateISO: parseDateES(birthDate) as string, // guaranteed by birthDateErrorES === null
-      sala,
+      roomId,
       allergiesText,
       medicalNotes: medicalNotes.trim() || undefined,
     };
@@ -172,18 +180,18 @@ export function AddChildModal({ mode, child, onClose }: AddChildModalProps) {
               <div className="relative">
                 <select
                   id="child-sala"
-                  value={sala}
+                  value={roomId}
                   onChange={(event) => {
-                    setSala(event.target.value);
+                    setRoomId(event.target.value);
                     clearError("sala");
                   }}
                   className={`${INPUT_CLASS} ${
                     errors.sala ? "border-[#D9583C]" : "border-[#EADFD0]"
                   } appearance-none pr-10 font-bold`}
                 >
-                  {classrooms.map((classroom) => (
-                    <option key={classroom} value={classroom}>
-                      {classroom}
+                  {rooms.map((room) => (
+                    <option key={room.id} value={room.id}>
+                      {room.name}
                     </option>
                   ))}
                 </select>

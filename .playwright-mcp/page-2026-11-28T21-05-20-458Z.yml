@@ -1,0 +1,44 @@
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - complementary [ref=f2e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f2e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f2e9]:
+          - generic [ref=f2e10]: OpenDayCare
+          - generic [ref=f2e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f2e12] [cursor=pointer]
+      - navigation [ref=f2e15]:
+        - link "Feed" [ref=f2e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f2e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f2e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f2e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f2e32]:
+        - generic [ref=f2e33]: LS
+        - generic [ref=f2e34]:
+          - generic [ref=f2e35]: Lucía Staff
+          - generic [ref=f2e36]: Personal
+        - button "Cerrar sesión" [ref=f2e37]
+    - main [ref=f2e40]:
+      - generic [ref=f2e41]:
+        - generic [ref=f2e42]:
+          - generic [ref=f2e43]:
+            - generic [ref=f2e44]: GESTIÓN
+            - heading "Niños" [level=1] [ref=f2e45]
+          - button "Agregar niño" [ref=f2e46]
+        - textbox "Buscar niño…" [ref=f2e53]
+        - generic [ref=f2e90]:
+          - generic [ref=f2e91]: Sala Soles
+          - generic [ref=f2e92]: 1 niños
+        - link "T Test Verifier Child 3 años · sin padres vinculados MANÍ" [ref=f2e95] [cursor=pointer]:
+          - /url: /children/e38ab584-5d1f-4743-8ede-0c24940bd50f
+          - generic [ref=f2e96]: T
+          - generic [ref=f2e97]:
+            - generic [ref=f2e98]: Test Verifier Child
+            - generic [ref=f2e99]: 3 años · sin padres vinculados
+          - generic [ref=f2e100]: MANÍ
+  - button "Open Next.js Dev Tools" [ref=f2e62] [cursor=pointer]
+  - alert [ref=f2e66]

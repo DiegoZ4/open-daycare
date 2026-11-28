@@ -13,6 +13,8 @@ export interface Parent {
 
 export interface Child {
   id: string;
+  // DB uuid (real children, SPEC 10); the feed mock children have none.
+  roomId?: string;
   name: string;
   initials: string;
   avatarBackgroundColor: string;

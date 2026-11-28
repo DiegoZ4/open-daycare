@@ -1,0 +1,30 @@
+- generic [active] [ref=f9e1]:
+  - generic [ref=f9e2]:
+    - complementary [ref=f9e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f9e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f9e9]:
+          - generic [ref=f9e10]: OpenDayCare
+          - generic [ref=f9e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f9e12] [cursor=pointer]
+      - navigation [ref=f9e15]:
+        - link "Feed" [ref=f9e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f9e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f9e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f9e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f9e32]:
+        - generic [ref=f9e33]: LS
+        - generic [ref=f9e34]:
+          - generic [ref=f9e35]: Lucía Staff
+          - generic [ref=f9e36]: Personal
+        - button "Cerrar sesión" [ref=f9e37]
+    - main [ref=f9e40]:
+      - generic [ref=f9e42]:
+        - heading "404" [level=1] [ref=f9e43]
+        - heading "This page could not be found." [level=2] [ref=f9e45]
+  - button "Open Next.js Dev Tools" [ref=f9e51] [cursor=pointer]
+  - alert [ref=f9e55]

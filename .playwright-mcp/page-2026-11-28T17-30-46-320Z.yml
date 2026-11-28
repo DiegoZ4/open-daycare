@@ -1,0 +1,66 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - complementary [ref=f2e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f2e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f2e9]:
+          - generic [ref=f2e10]: OpenDayCare
+          - generic [ref=f2e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f2e12] [cursor=pointer]
+      - navigation [ref=f2e15]:
+        - link "Feed" [ref=f2e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f2e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f2e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f2e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f2e32]:
+        - generic [ref=f2e33]: LS
+        - generic [ref=f2e34]:
+          - generic [ref=f2e35]: Lucía Staff
+          - generic [ref=f2e36]: Personal
+        - button "Cerrar sesión" [ref=f2e37]
+    - main [ref=f2e40]:
+      - generic [ref=f2e51]:
+        - generic [ref=f2e52]:
+          - generic [ref=f2e53]:
+            - generic [ref=f2e54]: GESTIÓN
+            - heading "Niños" [level=1] [ref=f2e55]
+          - button "Agregar niño" [active] [ref=f2e56]
+          - dialog "Agregar niño" [ref=f2e67]:
+            - generic [ref=f2e68]:
+              - button "Cancelar" [ref=f2e69]
+              - generic [ref=f2e70]: Agregar niño
+              - button "Guardar" [ref=f2e71]
+            - generic [ref=f2e72]:
+              - generic [ref=f2e73]:
+                - generic [ref=f2e74]: NOMBRE COMPLETO
+                - textbox "NOMBRE COMPLETO" [ref=f2e75]:
+                  - /placeholder: Ej. Martina López
+              - generic [ref=f2e76]:
+                - generic [ref=f2e77]:
+                  - generic [ref=f2e78]: FECHA DE NACIMIENTO
+                  - textbox "FECHA DE NACIMIENTO" [ref=f2e79]:
+                    - /placeholder: dd/mm/aaaa
+                - generic [ref=f2e80]:
+                  - generic [ref=f2e81]: SALA
+                  - combobox "SALA" [ref=f2e83]:
+                    - option "Estrellas"
+                    - option "Lunas"
+                    - option "Soles" [selected]
+              - generic [ref=f2e84]:
+                - generic [ref=f2e85]: ALERGIAS (ETIQUETAS)
+                - textbox "ALERGIAS (ETIQUETAS)" [ref=f2e86]:
+                  - /placeholder: Ej. Maní, Lactosa
+              - generic [ref=f2e87]:
+                - generic [ref=f2e88]: NOTAS MÉDICAS
+                - textbox "NOTAS MÉDICAS" [ref=f2e89]:
+                  - /placeholder: Indicaciones, medicación, contactos…
+        - textbox "Buscar niño…" [ref=f2e63]
+        - generic [ref=f2e64]:
+          - paragraph [ref=f2e65]: Todavía no hay niños
+          - paragraph [ref=f2e66]: Usá el botón “Agregar niño” para dar de alta al primero.
+  - button "Open Next.js Dev Tools" [ref=f2e46] [cursor=pointer]
+  - alert [ref=f2e50]

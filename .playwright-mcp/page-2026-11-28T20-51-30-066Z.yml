@@ -1,0 +1,43 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e9]:
+          - generic [ref=e10]: OpenDayCare
+          - generic [ref=e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=e12] [cursor=pointer]
+      - navigation [ref=e15]:
+        - link "Feed" [ref=e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=e32]:
+        - generic [ref=e33]: LS
+        - generic [ref=e34]:
+          - generic [ref=e35]: Lucía Staff
+          - generic [ref=e36]: Personal
+        - button "Cerrar sesión" [ref=e37]
+    - main [ref=e40]:
+      - generic [ref=e55]:
+        - generic [ref=e56]:
+          - generic [ref=e57]:
+            - generic [ref=e58]: GESTIÓN
+            - heading "Niños" [level=1] [ref=e59]
+          - button "Agregar niño" [ref=e60]
+        - textbox "Buscar niño…" [ref=e67]
+        - generic [ref=e98]:
+          - generic [ref=e99]: Sala Soles
+          - generic [ref=e100]: 1 niños
+        - link "N Nico Prueba 2 años · sin padres vinculados" [ref=e103] [cursor=pointer]:
+          - /url: /children/b74c04f8-062c-490f-9516-de4b70028465
+          - generic [ref=e104]: "N"
+          - generic [ref=e105]:
+            - generic [ref=e106]: Nico Prueba
+            - generic [ref=e107]: 2 años · sin padres vinculados
+  - button "Open Next.js Dev Tools" [ref=e71] [cursor=pointer]
+  - alert [ref=e54]

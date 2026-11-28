@@ -1,0 +1,9 @@
+- generic [active] [ref=f1e1]:
+  - button "Open Next.js Dev Tools" [ref=f1e41] [cursor=pointer]:
+    - generic [ref=f1e44]:
+      - text: Rendering
+      - generic [ref=f1e45]:
+        - generic [ref=f1e46]: .
+        - generic [ref=f1e47]: .
+        - generic [ref=f1e48]: .
+  - alert [ref=f1e39]: El día de cada niño,compartido con su familia.

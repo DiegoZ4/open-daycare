@@ -3,10 +3,12 @@
 import { useCallback, useState } from "react";
 import { AddChildModal } from "@/app/components/add-child-modal";
 import type { Child } from "@/app/data/children";
+import type { Room } from "@/app/lib/children";
 
 // The profile page is a server component; this wrapper owns the modal's
 // open state and renders it in edit mode with the child's data preloaded.
-export function EditChildButton({ child }: { child: Child }) {
+// Rooms come from the DB via the page (SPEC 10).
+export function EditChildButton({ child, rooms }: { child: Child; rooms: Room[] }) {
   const [open, setOpen] = useState(false);
 
   const handleClose = useCallback(() => setOpen(false), []);
@@ -22,7 +24,7 @@ export function EditChildButton({ child }: { child: Child }) {
       </button>
 
       {open ? (
-        <AddChildModal mode="edit" child={child} onClose={handleClose} />
+        <AddChildModal mode="edit" child={child} rooms={rooms} onClose={handleClose} />
       ) : null}
     </>
   );

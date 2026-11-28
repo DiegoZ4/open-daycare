@@ -1,0 +1,92 @@
+- generic [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - complementary [ref=f4e13]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f4e14] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f4e19]:
+          - generic [ref=f4e20]: OpenDayCare
+          - generic [ref=f4e21]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f4e22] [cursor=pointer]
+      - navigation [ref=f4e25]:
+        - link "Feed" [ref=f4e26] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f4e29] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f4e34] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f4e37] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f4e42]:
+        - generic [ref=f4e43]: LS
+        - generic [ref=f4e44]:
+          - generic [ref=f4e45]: Lucía Staff
+          - generic [ref=f4e46]: Personal
+        - button "Cerrar sesión" [ref=f4e47]
+    - main [ref=f4e50]:
+      - generic [ref=f4e51]:
+        - link "Volver a Niños" [ref=f4e52] [cursor=pointer]:
+          - /url: /children
+        - generic [ref=f4e55]:
+          - generic [ref=f4e56]:
+            - generic [ref=f4e57]:
+              - generic [ref=f4e58]: T
+              - generic [ref=f4e59]:
+                - heading "Test Verifier Child" [level=1] [ref=f4e60]
+                - paragraph [ref=f4e61]: 3 años · Sala Soles
+              - generic [ref=f4e62]:
+                - button "Editar" [ref=f4e63]
+                - dialog "Editar niño" [ref=f4e96]:
+                  - generic [ref=f4e97]:
+                    - button "Cancelar" [ref=f4e98]
+                    - generic [ref=f4e99]: Editar niño
+                    - button "Guardar" [ref=f4e100]
+                  - generic [ref=f4e101]:
+                    - generic [ref=f4e102]:
+                      - generic [ref=f4e103]: NOMBRE COMPLETO
+                      - textbox "NOMBRE COMPLETO" [ref=f4e104]:
+                        - /placeholder: Ej. Martina López
+                        - text: Test Verifier Child Edited
+                    - generic [ref=f4e105]:
+                      - generic [ref=f4e106]:
+                        - generic [ref=f4e107]: FECHA DE NACIMIENTO
+                        - textbox "FECHA DE NACIMIENTO" [ref=f4e108]:
+                          - /placeholder: dd/mm/aaaa
+                          - text: 15/03/2023
+                      - generic [ref=f4e109]:
+                        - generic [ref=f4e110]: SALA
+                        - combobox "SALA" [ref=f4e112]:
+                          - option "Estrellas"
+                          - option "Lunas" [selected]
+                          - option "Soles"
+                    - generic [ref=f4e113]:
+                      - generic [ref=f4e114]: ALERGIAS (ETIQUETAS)
+                      - textbox "ALERGIAS (ETIQUETAS)" [active] [ref=f4e115]:
+                        - /placeholder: Ej. Maní, Lactosa
+                        - text: Maní, Polvo
+                    - generic [ref=f4e116]:
+                      - generic [ref=f4e117]: NOTAS MÉDICAS
+                      - textbox "NOTAS MÉDICAS" [ref=f4e118]:
+                        - /placeholder: Indicaciones, medicación, contactos…
+                        - text: Notas de prueba del verificador
+                - button "Archivar" [ref=f4e64]
+            - generic [ref=f4e70]:
+              - generic [ref=f4e71]: Alergias y notas
+              - generic [ref=f4e72]: Notas de prueba del verificador
+            - generic [ref=f4e73]:
+              - generic [ref=f4e74]:
+                - generic [ref=f4e75]: Fecha de nacimiento
+                - generic [ref=f4e76]: 15 mar 2023
+              - generic [ref=f4e77]:
+                - generic [ref=f4e78]: Sala
+                - generic [ref=f4e79]: Soles
+              - generic [ref=f4e80]:
+                - generic [ref=f4e81]: Ingreso
+                - generic [ref=f4e82]: nov 2026
+          - generic [ref=f4e83]:
+            - link "Resumen del día" [ref=f4e84] [cursor=pointer]:
+              - /url: "#"
+            - generic [ref=f4e88]:
+              - generic [ref=f4e89]: PADRES VINCULADOS
+              - button "Vincular otro padre" [ref=f4e91]
+  - button "Open Next.js Dev Tools" [ref=f4e8] [cursor=pointer]
+  - alert [ref=f4e12]

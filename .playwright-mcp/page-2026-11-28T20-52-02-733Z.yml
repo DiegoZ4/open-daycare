@@ -1,0 +1,50 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - complementary [ref=f1e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f1e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f1e9]:
+          - generic [ref=f1e10]: OpenDayCare
+          - generic [ref=f1e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f1e12] [cursor=pointer]
+      - navigation [ref=f1e15]:
+        - link "Feed" [ref=f1e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f1e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f1e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f1e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f1e32]:
+        - generic [ref=f1e33]: DA
+        - generic [ref=f1e34]:
+          - generic [ref=f1e35]: Diego Admin
+          - generic [ref=f1e36]: Admin
+        - button "Cerrar sesión" [ref=f1e37]
+    - main [ref=f1e40]:
+      - generic [ref=f1e41]:
+        - generic [ref=f1e42]:
+          - generic [ref=f1e43]:
+            - generic [ref=f1e44]: GESTIÓN
+            - heading "Niños" [level=1] [ref=f1e45]
+          - button "Agregar niño" [ref=f1e46]
+        - textbox "Buscar niño…" [ref=f1e53]
+        - generic [ref=f1e54]:
+          - generic [ref=f1e55]: Sala Soles
+          - generic [ref=f1e56]: 2 niños
+        - generic [ref=f1e58]:
+          - link "N Nico Prueba 2 años · sin padres vinculados" [ref=f1e59] [cursor=pointer]:
+            - /url: /children/b74c04f8-062c-490f-9516-de4b70028465
+            - generic [ref=f1e60]: "N"
+            - generic [ref=f1e61]:
+              - generic [ref=f1e62]: Nico Prueba
+              - generic [ref=f1e63]: 2 años · sin padres vinculados
+          - link "A Admin Prueba 2 años · sin padres vinculados" [ref=f1e99] [cursor=pointer]:
+            - /url: /children/fbf734ad-bc32-4c80-a7b7-9d1384cd34d9
+            - generic [ref=f1e100]: A
+            - generic [ref=f1e101]:
+              - generic [ref=f1e102]: Admin Prueba
+              - generic [ref=f1e103]: 2 años · sin padres vinculados
+  - button "Open Next.js Dev Tools" [ref=f1e71] [cursor=pointer]
+  - alert [ref=f1e75]

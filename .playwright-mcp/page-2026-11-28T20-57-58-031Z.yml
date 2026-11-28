@@ -1,0 +1,37 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e2]:
+    - complementary [ref=f3e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f3e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f3e9]:
+          - generic [ref=f3e10]: OpenDayCare
+          - generic [ref=f3e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f3e12] [cursor=pointer]
+      - navigation [ref=f3e15]:
+        - link "Feed" [ref=f3e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f3e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f3e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f3e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f3e32]:
+        - generic [ref=f3e33]: LS
+        - generic [ref=f3e34]:
+          - generic [ref=f3e35]: Lucía Staff
+          - generic [ref=f3e36]: Personal
+        - button "Cerrar sesión" [ref=f3e37]
+    - main [ref=f3e40]:
+      - generic [ref=f3e41]:
+        - generic [ref=f3e42]:
+          - generic [ref=f3e43]:
+            - generic [ref=f3e44]: GESTIÓN
+            - heading "Niños" [level=1] [ref=f3e45]
+          - button "Agregar niño" [ref=f3e46]
+        - textbox "Buscar niño…" [ref=f3e53]
+        - generic [ref=f3e54]:
+          - paragraph [ref=f3e55]: Todavía no hay niños
+          - paragraph [ref=f3e56]: Usá el botón “Agregar niño” para dar de alta al primero.
+  - button "Open Next.js Dev Tools" [ref=f3e62] [cursor=pointer]
+  - alert [ref=f3e66]

@@ -2,10 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { AddChildModal } from "@/app/components/add-child-modal";
+import type { Room } from "@/app/lib/children";
 
 // The list page is a server component; this wrapper owns the modal's open
-// state and renders it in create mode over the grid.
-export function AddChildButton() {
+// state and renders it in create mode over the grid. Rooms come from the DB
+// via the page (SPEC 10).
+export function AddChildButton({ rooms }: { rooms: Room[] }) {
   const [open, setOpen] = useState(false);
 
   const handleClose = useCallback(() => setOpen(false), []);
@@ -32,7 +34,7 @@ export function AddChildButton() {
         Agregar niño
       </button>
 
-      {open ? <AddChildModal mode="create" onClose={handleClose} /> : null}
+      {open ? <AddChildModal mode="create" rooms={rooms} onClose={handleClose} /> : null}
     </>
   );
 }

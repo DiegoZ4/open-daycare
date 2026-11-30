@@ -1,0 +1,44 @@
+- generic [active] [ref=f20e1]:
+  - generic [ref=f20e2]:
+    - complementary [ref=f20e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f20e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f20e9]:
+          - generic [ref=f20e10]: OpenDayCare
+          - generic [ref=f20e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f20e12] [cursor=pointer]
+      - navigation [ref=f20e15]:
+        - link "Feed" [ref=f20e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f20e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f20e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f20e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f20e32]:
+        - generic [ref=f20e33]: LS
+        - generic [ref=f20e34]:
+          - generic [ref=f20e35]: Lucía Staff
+          - generic [ref=f20e36]: Personal
+        - button "Cerrar sesión" [ref=f20e37]
+    - main [ref=f20e40]:
+      - generic [ref=f20e41]:
+        - generic [ref=f20e42]:
+          - generic [ref=f20e43]:
+            - generic [ref=f20e44]: GESTIÓN
+            - heading "Niños" [level=1] [ref=f20e45]
+          - button "Agregar niño" [ref=f20e46]
+        - textbox "Buscar niño…" [ref=f20e53]
+        - generic [ref=f20e54]:
+          - generic [ref=f20e55]: Sala Soles
+          - generic [ref=f20e56]: 1 niños
+        - link "O Oliver Atom 44 años · 1 padre vinculado A PONER HUEVOS" [ref=f20e59] [cursor=pointer]:
+          - /url: /children/ac2591b3-7403-458a-a3c3-559aafc446db
+          - generic [ref=f20e60]: O
+          - generic [ref=f20e61]:
+            - generic [ref=f20e62]: Oliver Atom
+            - generic [ref=f20e63]: 44 años · 1 padre vinculado
+          - generic [ref=f20e64]: A PONER HUEVOS
+  - button "Open Next.js Dev Tools" [ref=f20e70] [cursor=pointer]
+  - alert [ref=f20e74]

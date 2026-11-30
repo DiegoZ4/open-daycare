@@ -1,0 +1,75 @@
+- generic [ref=f16e1]:
+  - generic [ref=f16e2]:
+    - complementary [ref=f16e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f16e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f16e9]:
+          - generic [ref=f16e10]: OpenDayCare
+          - generic [ref=f16e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f16e12] [cursor=pointer]
+      - navigation [ref=f16e15]:
+        - link "Feed" [ref=f16e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f16e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f16e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f16e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f16e32]:
+        - generic [ref=f16e33]: LS
+        - generic [ref=f16e34]:
+          - generic [ref=f16e35]: Lucía Staff
+          - generic [ref=f16e36]: Personal
+        - button "Cerrar sesión" [ref=f16e37]
+    - main [ref=f16e40]:
+      - generic [ref=f16e51]:
+        - generic [ref=f16e52]:
+          - generic [ref=f16e53]:
+            - generic [ref=f16e54]: GESTIÓN
+            - heading "Niños" [level=1] [ref=f16e55]
+          - button "Agregar niño" [ref=f16e56]
+          - dialog "Agregar niño" [ref=f16e75]:
+            - generic [ref=f16e76]:
+              - button "Cancelar" [ref=f16e77]
+              - generic [ref=f16e78]: Agregar niño
+              - button "Guardar" [ref=f16e79]
+            - generic [ref=f16e80]:
+              - generic [ref=f16e81]:
+                - generic [ref=f16e82]: NOMBRE COMPLETO
+                - textbox "NOMBRE COMPLETO" [ref=f16e83]:
+                  - /placeholder: Ej. Martina López
+                  - text: Nena Regresión
+              - generic [ref=f16e84]:
+                - generic [ref=f16e85]:
+                  - generic [ref=f16e86]: FECHA DE NACIMIENTO
+                  - textbox "FECHA DE NACIMIENTO" [active] [ref=f16e87]:
+                    - /placeholder: dd/mm/aaaa
+                    - text: 01/01/2023
+                - generic [ref=f16e88]:
+                  - generic [ref=f16e89]: SALA
+                  - combobox "SALA" [ref=f16e91]:
+                    - option "Estrellas"
+                    - option "Lunas" [selected]
+                    - option "Soles"
+              - generic [ref=f16e92]:
+                - generic [ref=f16e93]: ALERGIAS (ETIQUETAS)
+                - textbox "ALERGIAS (ETIQUETAS)" [ref=f16e94]:
+                  - /placeholder: Ej. Maní, Lactosa
+              - generic [ref=f16e95]:
+                - generic [ref=f16e96]: NOTAS MÉDICAS
+                - textbox "NOTAS MÉDICAS" [ref=f16e97]:
+                  - /placeholder: Indicaciones, medicación, contactos…
+        - textbox "Buscar niño…" [ref=f16e63]
+        - generic [ref=f16e64]:
+          - generic [ref=f16e65]: Sala Soles
+          - generic [ref=f16e66]: 1 niños
+        - link "O Oliver Atom 44 años · 1 padre vinculado A PONER HUEVOS" [ref=f16e69] [cursor=pointer]:
+          - /url: /children/ac2591b3-7403-458a-a3c3-559aafc446db
+          - generic [ref=f16e70]: O
+          - generic [ref=f16e71]:
+            - generic [ref=f16e72]: Oliver Atom
+            - generic [ref=f16e73]: 44 años · 1 padre vinculado
+          - generic [ref=f16e74]: A PONER HUEVOS
+  - button "Open Next.js Dev Tools" [ref=f16e46] [cursor=pointer]
+  - alert [ref=f16e50]

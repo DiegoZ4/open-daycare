@@ -12,6 +12,9 @@ const ERROR_CLASS = "mt-[6px] mb-0 text-[12.5px] font-bold text-[#D9583C]";
 interface FormErrors {
   name?: string;
   email?: string;
+  // Form-level (no field): the invitation was saved but Resend failed to
+  // send the email, so nothing ships (all-or-nothing, SPEC 11).
+  form?: string;
 }
 
 // Same pragmatic pattern as the comp's mock: "diego@" and "diego@x" fail.
@@ -41,6 +44,10 @@ export function LinkParentModal({ child, onClose }: LinkParentModalProps) {
   const [relationship, setRelationship] = useState<string>(parentRelationships[0]);
   const [errors, setErrors] = useState<FormErrors>({});
   const [pending, startTransition] = useTransition();
+  // Real code returned by the action: non-null switches the modal to the
+  // post-send confirmation view (SPEC 11: the comp's yellow block shows the
+  // real code only after the invitation exists).
+  const [sentCode, setSentCode] = useState<string | null>(null);
 
   // Esc closes the modal, discarding whatever was typed.
   useEffect(() => {
@@ -74,12 +81,20 @@ export function LinkParentModal({ child, onClose }: LinkParentModalProps) {
         email: email.trim(),
         relationship,
       });
-      // Safety net: the client already blocks duplicates.
       if (!result.ok) {
+        if (result.error === "send-failed") {
+          // All-or-nothing: nothing was created; the user can retry.
+          setErrors({
+            form: "No se pudo enviar el correo. Intentá de nuevo.",
+          });
+          return;
+        }
+        // Safety net: the client already blocks duplicates.
         setErrors({ email: "Ese email ya está vinculado a este niño." });
         return;
       }
-      onClose();
+      // Post-send state: the form gives way to the real code + "Listo".
+      setSentCode(result.code);
     });
   }
 
@@ -136,6 +151,49 @@ export function LinkParentModal({ child, onClose }: LinkParentModalProps) {
         </div>
 
         <div className="pt-[18px] pb-[18px] px-[26px]">
+          {sentCode ? (
+            <div>
+              <div className="flex gap-[11px] bg-[#E7F3E8] rounded-[14px] py-[10px] px-[14px] mb-4">
+                <svg
+                  className="shrink-0 mt-[1px]"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#3E8B62"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                </svg>
+                <span className="text-[13.5px] text-[#2F7A4D] leading-[1.45]">
+                  Invitación enviada a {email.trim()}. Le va a llegar un correo con este
+                  código.
+                </span>
+              </div>
+
+              <div className="bg-[#FBF1D6] border-[1.5px] border-dashed border-[#E6D08A] rounded-[16px] py-[12px] text-center mb-4">
+                <div className="text-[12px] font-extrabold tracking-[0.7px] text-[#A88526] mb-1">
+                  CÓDIGO DE INVITACIÓN
+                </div>
+                <div className="font-display font-semibold text-[28px] tracking-[6px] text-[#8A7234]">
+                  {sentCode}
+                </div>
+                <div className="text-[13px] text-[#A88526] mt-1">Vence en 7 días</div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex items-center justify-center w-full py-3 rounded-[14px] bg-gradient-to-b from-[#F4977E] to-[#EE8164] text-white font-extrabold text-[15.5px] shadow-[0_10px_22px_-8px_rgba(238,129,100,0.7)] cursor-pointer"
+              >
+                Listo
+              </button>
+            </div>
+          ) : (
+            <>
           <div className="flex gap-[11px] bg-[#E3ECFB] rounded-[14px] py-[10px] px-[14px] mb-4">
             <svg
               className="shrink-0 mt-[1px]"
@@ -222,15 +280,14 @@ export function LinkParentModal({ child, onClose }: LinkParentModalProps) {
             </div>
           </div>
 
-          <div className="bg-[#FBF1D6] border-[1.5px] border-dashed border-[#E6D08A] rounded-[16px] py-[12px] text-center mb-4">
-            <div className="text-[12px] font-extrabold tracking-[0.7px] text-[#A88526] mb-1">
-              CÓDIGO DE INVITACIÓN
-            </div>
-            <div className="font-display font-semibold text-[28px] tracking-[6px] text-[#8A7234]">
-              7K4P9
-            </div>
-            <div className="text-[13px] text-[#A88526] mt-1">Vence en 7 días</div>
-          </div>
+          {/* The yellow block lives in the post-send confirmation view: before
+              sending there is no real code to show (SPEC 11 decision). */}
+
+          {errors.form ? (
+            <p className={`${ERROR_CLASS} mb-4`} role="alert">
+              {errors.form}
+            </p>
+          ) : null}
 
           <button
             type="button"
@@ -253,6 +310,8 @@ export function LinkParentModal({ child, onClose }: LinkParentModalProps) {
             </svg>
             Enviar invitación
           </button>
+            </>
+          )}
         </div>
       </div>
     </div>

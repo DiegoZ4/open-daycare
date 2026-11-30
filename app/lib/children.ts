@@ -5,8 +5,11 @@ import { connection } from "next/server";
 import {
   avatarForIndex,
   initialsFromName,
+  parentAvatarForIndex,
   parentsSummaryFor,
+  relationshipLabelFor,
   type Child,
+  type Parent,
 } from "@/app/data/children";
 import { computeAgeES, formatDateES, monthYearES } from "@/app/lib/date";
 import { createClient } from "@/utils/supabase/server";
@@ -50,8 +53,105 @@ function roomNameOf(row: ChildRow): string {
     : (row.rooms?.name ?? "");
 }
 
-function childFromRow(row: ChildRow): Child {
+// Pending invitation row (status pending and not expired yet); active links
+// come from parent_children (name resolved through the embedded users join).
+type ParentLinkRow = {
+  child_id: string;
+  relationship: string;
+  users: { full_name: string } | { full_name: string }[] | null;
+};
+
+type PendingInvitationRow = {
+  child_id: string;
+  full_name: string;
+  email: string;
+  relationship: string;
+  expires_at: string;
+};
+
+/**
+ * Parents per child (SPEC 11): active links from parent_children + pending
+ * invitations. RLS scopes both to the daycare (staff) or to the parent's own
+ * links. Avatars follow the mock palette cycled by position in the list.
+ */
+async function loadParentsByChild(
+  supabase: Awaited<ReturnType<typeof getSupabase>>,
+  childIds: string[],
+): Promise<Map<string, Parent[]>> {
+  const byChild = new Map<string, Parent[]>();
+  if (childIds.length === 0) return byChild;
+
+  const now = new Date().toISOString();
+  const [linksResult, invitesResult] = await Promise.all([
+    supabase
+      .from("parent_children")
+      .select("child_id, relationship, users(full_name)")
+      .in("child_id", childIds),
+    supabase
+      .from("invitations")
+      .select("child_id, full_name, email, relationship, status, expires_at")
+      .in("child_id", childIds)
+      .eq("status", "pending"),
+  ]);
+
+  const links = (linksResult.data ?? []) as ParentLinkRow[];
+  const invites = (invitesResult.data ?? []) as PendingInvitationRow[];
+
+  const pushParent = (
+    childId: string,
+    name: string,
+    email: string,
+    relationship: string,
+    status: Parent["status"],
+    statusLabel: string,
+  ) => {
+    const list = byChild.get(childId) ?? [];
+    const avatar = parentAvatarForIndex(list.length);
+    list.push({
+      name,
+      email,
+      initials: initialsFromName(name),
+      avatarBackgroundColor: avatar.background,
+      relationship,
+      status,
+      statusLabel,
+    });
+    byChild.set(childId, list);
+  };
+
+  for (const link of links) {
+    const name = Array.isArray(link.users)
+      ? (link.users[0]?.full_name ?? "")
+      : (link.users?.full_name ?? "");
+    pushParent(
+      link.child_id,
+      name,
+      "",
+      relationshipLabelFor(link.relationship),
+      "active",
+      "activa",
+    );
+  }
+
+  for (const invite of invites) {
+    // Pending but past expiry stays 'expired' in the DB; don't show it.
+    if (invite.expires_at <= now) continue;
+    pushParent(
+      invite.child_id,
+      invite.full_name,
+      invite.email,
+      relationshipLabelFor(invite.relationship),
+      "pending",
+      "invitación enviada",
+    );
+  }
+
+  return byChild;
+}
+
+function childFromRow(row: ChildRow, parents: Parent[] = []): Child {
   const avatar = avatarForIndex(paletteIndexForId(row.id));
+  const activeCount = parents.filter((parent) => parent.status === "active").length;
   return {
     id: row.id,
     roomId: row.room_id ?? undefined,
@@ -61,14 +161,18 @@ function childFromRow(row: ChildRow): Child {
     avatarTextColor: avatar.text,
     age: computeAgeES(row.birth_date),
     sala: roomNameOf(row),
-    // No parent_children table yet: real children have no linked parents.
-    parentsSummary: parentsSummaryFor(0),
-    parents: [],
+    // "vinculado" counts active links only; a pending invitation alone
+    // still reads "sin padres vinculados" (SPEC 11).
+    parentsSummary: parentsSummaryFor(activeCount),
     allergies: row.allergy_tags ?? [],
     birthDate: formatDateES(row.birth_date),
     birthDateISO: row.birth_date,
     enrollment: monthYearES(row.enrolled_at),
     medicalNotes: row.medical_notes ?? undefined,
+    parents,
+    // The VINCULAR chip shows only when there is nothing (no active links,
+    // no pending invitations).
+    ...(parents.length === 0 ? { needsParentLink: true } : {}),
   };
 }
 
@@ -90,7 +194,12 @@ export async function getDaycareChildren(): Promise<Child[]> {
     .eq("status", "active")
     .order("created_at", { ascending: true });
 
-  return ((data ?? []) as ChildRow[]).map(childFromRow);
+  const rows = (data ?? []) as ChildRow[];
+  const parentsByChild = await loadParentsByChild(
+    supabase,
+    rows.map((row) => row.id),
+  );
+  return rows.map((row) => childFromRow(row, parentsByChild.get(row.id) ?? []));
 }
 
 // React.cache dedupes the fetch between generateMetadata and the page.
@@ -112,7 +221,9 @@ export const getChildById = cache(
       .eq("status", "active") // archived children are gone for the UI
       .maybeSingle();
 
-    return data ? childFromRow(data as ChildRow) : null;
+    if (!data) return null;
+    const parentsByChild = await loadParentsByChild(supabase, [id]);
+    return childFromRow(data as ChildRow, parentsByChild.get(id) ?? []);
   },
 );
 

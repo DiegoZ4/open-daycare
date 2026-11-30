@@ -6,6 +6,7 @@ import type { Parent } from "@/app/data/children";
 import { getChildById, getDaycareRooms } from "@/app/lib/children";
 import { EditChildButton } from "@/app/components/edit-child-button";
 import { ArchiveChildButton } from "@/app/components/archive-child-button";
+import { LinkParentButton } from "@/app/components/link-parent-button";
 
 const PARENT_STATUS_CHIP: Record<Parent["status"], { label: string; chipClass: string }> = {
   active: { label: "ACTIVA", chipClass: "bg-[#CFEBD8] text-[#3E9B6C]" },
@@ -161,10 +162,10 @@ export default async function ChildProfilePage(props: PageProps<"/children/[id]"
             <div className="flex flex-col gap-[14px]">
               {/* Real children have no linked parents yet (parent_children is
                   a future spec); the empty section shows only the dead link. */}
-              {child.parents.map((parent) => {
+              {child.parents.map((parent, index) => {
                 const chip = PARENT_STATUS_CHIP[parent.status];
                 return (
-                  <div key={parent.name} className="flex items-center gap-3">
+                  <div key={`${parent.name}-${index}`} className="flex items-center gap-3">
                     <div
                       className="flex items-center justify-center shrink-0 w-10 h-10 rounded-full text-white font-display font-semibold text-[16px]"
                       style={{ backgroundColor: parent.avatarBackgroundColor }}
@@ -188,27 +189,9 @@ export default async function ChildProfilePage(props: PageProps<"/children/[id]"
                 );
               })}
 
-              {/* Vincular otro padre: dead link for now — real linking needs
-                  the invitations table (future spec). Same visual as the comp. */}
-              <button type="button" className="flex items-center gap-3 pt-2">
-                <span className="flex items-center justify-center shrink-0 w-10 h-10 rounded-full border-[1.5px] border-dashed border-[#D8CBBA] text-[#B0A290]">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </span>
-                <span className="font-extrabold text-[14.5px] text-[#C5503A]">
-                  Vincular otro padre
-                </span>
-              </button>
+              {/* Vincular otro padre: real entry point (SPEC 11) — opens the
+                  link-parent modal wired to the invitations flow. */}
+              <LinkParentButton child={child} />
             </div>
           </div>
         </div>

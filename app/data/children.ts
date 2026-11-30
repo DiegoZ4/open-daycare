@@ -42,6 +42,23 @@ export const classrooms = ["Soles", "Lunas", "Estrellas"] as const;
 // Relationship options for the link-parent modal (the comp's three pills).
 export const parentRelationships = ["Mamá", "Papá", "Tutor/a"] as const;
 
+// The modal sends UI labels; the DB stores enums in English (SPEC 11).
+// The data layer maps them back for display.
+export const relationshipToDb: Record<string, string> = {
+  "Mamá": "mother",
+  "Papá": "father",
+  "Tutor/a": "guardian",
+};
+
+export function relationshipLabelFor(db: string): string {
+  const labels: Record<string, string> = {
+    mother: "Mamá",
+    father: "Papá",
+    guardian: "Tutor/a",
+  };
+  return labels[db] ?? "Tutor/a";
+}
+
 // The list shows "SALA SOLES · N niños"; the Feed header mock says "12 niños"
 // (as in the original comps). This discrepancy goes away once there is a DB.
 export const classroomSummary: ClassroomSummary = {

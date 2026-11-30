@@ -1,0 +1,25 @@
+- generic [active] [ref=f21e1]:
+  - generic [ref=f21e132]:
+    - generic [ref=f21e133]:
+      - generic [ref=f21e136]: OpenDayCare
+      - generic [ref=f21e142]:
+        - heading "El día de cada niño, compartido con su familia." [level=1] [ref=f21e143]: El día de cada niño,compartido con su familia.
+        - paragraph [ref=f21e144]: Publicá momentos, gestioná las salas y mantené a las familias cerca, desde un solo lugar.
+      - generic [ref=f21e145]: 🌿 Guardería Sala Soles
+    - generic [ref=f21e147]:
+      - heading "Iniciar sesión" [level=2] [ref=f21e148]
+      - paragraph [ref=f21e149]: Ingresá para ver el día de hoy.
+      - generic [ref=f21e150]:
+        - generic [ref=f21e151]: EMAIL
+        - textbox [ref=f21e152]: staff@sasoles.test
+        - generic [ref=f21e153]: CONTRASEÑA
+        - textbox "••••••••" [ref=f21e154]: demo-staff-2026
+        - link "¿Olvidaste tu contraseña?" [ref=f21e156] [cursor=pointer]:
+          - /url: "#"
+        - button "Iniciar sesión" [ref=f21e157]
+      - paragraph [ref=f21e158]:
+        - text: ¿Te invitó la guardería?
+        - link "Activá tu cuenta" [ref=f21e159] [cursor=pointer]:
+          - /url: /activate-account
+  - button "Open Next.js Dev Tools" [ref=f21e127] [cursor=pointer]
+  - alert [ref=f21e131]: El día de cada niño, compartido con su familia.

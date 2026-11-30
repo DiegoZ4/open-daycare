@@ -1,0 +1,14 @@
+- generic [active] [ref=f6e1]:
+  - generic [ref=f6e3]:
+    - heading "Bienvenida a OpenDayCare" [level=1] [ref=f6e8]
+    - paragraph [ref=f6e9]: Ingresá el código de invitación que te envió la guardería.
+    - generic [ref=f6e10]: CÓDIGO DE INVITACIÓN
+    - textbox [ref=f6e11]: XXXXX
+    - paragraph [ref=f6e25]: El código no es válido.
+    - button "Validar código" [ref=f6e12] [cursor=pointer]
+    - paragraph [ref=f6e13]:
+      - text: ¿Ya tenés cuenta?
+      - link "Iniciar sesión" [ref=f6e14] [cursor=pointer]:
+        - /url: /login
+  - button "Open Next.js Dev Tools" [ref=f6e20] [cursor=pointer]
+  - alert [ref=f6e24]

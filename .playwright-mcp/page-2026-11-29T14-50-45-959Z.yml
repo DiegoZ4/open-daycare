@@ -1,0 +1,52 @@
+- generic [active] [ref=f16e1]:
+  - generic [ref=f16e2]:
+    - complementary [ref=f16e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f16e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f16e9]:
+          - generic [ref=f16e10]: OpenDayCare
+          - generic [ref=f16e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f16e12] [cursor=pointer]
+      - navigation [ref=f16e15]:
+        - link "Feed" [ref=f16e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f16e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f16e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f16e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f16e32]:
+        - generic [ref=f16e33]: LS
+        - generic [ref=f16e34]:
+          - generic [ref=f16e35]: Lucía Staff
+          - generic [ref=f16e36]: Personal
+        - button "Cerrar sesión" [ref=f16e37]
+    - main [ref=f16e40]:
+      - generic [ref=f16e51]:
+        - generic [ref=f16e52]:
+          - generic [ref=f16e53]:
+            - generic [ref=f16e54]: GESTIÓN
+            - heading "Niños" [level=1] [ref=f16e55]
+          - button "Agregar niño" [ref=f16e56]
+        - textbox "Buscar niño…" [ref=f16e63]
+        - generic [ref=f16e64]:
+          - generic [ref=f16e65]: Sala Soles
+          - generic [ref=f16e66]: 2 niños
+        - generic [ref=f16e68]:
+          - link "O Oliver Atom 44 años · 1 padre vinculado A PONER HUEVOS" [ref=f16e69] [cursor=pointer]:
+            - /url: /children/ac2591b3-7403-458a-a3c3-559aafc446db
+            - generic [ref=f16e70]: O
+            - generic [ref=f16e71]:
+              - generic [ref=f16e72]: Oliver Atom
+              - generic [ref=f16e73]: 44 años · 1 padre vinculado
+            - generic [ref=f16e74]: A PONER HUEVOS
+          - link "N Nena Regresión 3 años · sin padres vinculados VINCULAR" [ref=f16e98] [cursor=pointer]:
+            - /url: /children/19213c31-cbd9-4552-a903-be12b5b9dc90
+            - generic [ref=f16e99]: "N"
+            - generic [ref=f16e100]:
+              - generic [ref=f16e101]: Nena Regresión
+              - generic [ref=f16e102]: 3 años · sin padres vinculados
+            - button "VINCULAR" [ref=f16e103]
+  - button "Open Next.js Dev Tools" [ref=f16e46] [cursor=pointer]
+  - alert [ref=f16e50]

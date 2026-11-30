@@ -1,0 +1,87 @@
+- generic [ref=f16e1]:
+  - generic [ref=f16e2]:
+    - complementary [ref=f16e3]:
+      - link "OpenDayCare Guardería Sala Soles" [ref=f16e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f16e9]:
+          - generic [ref=f16e10]: OpenDayCare
+          - generic [ref=f16e11]: Guardería Sala Soles
+      - button "Nueva publicación" [ref=f16e12] [cursor=pointer]
+      - navigation [ref=f16e15]:
+        - link "Feed" [ref=f16e16] [cursor=pointer]:
+          - /url: /
+        - link "Niños" [ref=f16e19] [cursor=pointer]:
+          - /url: /children
+        - link "Avisos" [ref=f16e24] [cursor=pointer]:
+          - /url: "#"
+        - link "Mi cuenta" [ref=f16e27] [cursor=pointer]:
+          - /url: "#"
+      - generic [ref=f16e32]:
+        - generic [ref=f16e33]: LS
+        - generic [ref=f16e34]:
+          - generic [ref=f16e35]: Lucía Staff
+          - generic [ref=f16e36]: Personal
+        - button "Cerrar sesión" [ref=f16e37]
+    - main [ref=f16e40]:
+      - generic [ref=f16e104]:
+        - link "Volver a Niños" [ref=f16e105] [cursor=pointer]:
+          - /url: /children
+        - generic [ref=f16e108]:
+          - generic [ref=f16e109]:
+            - generic [ref=f16e110]:
+              - generic [ref=f16e111]: "N"
+              - generic [ref=f16e112]:
+                - heading "Nena Regresión" [level=1] [ref=f16e113]
+                - paragraph [ref=f16e114]: 3 años · Sala Lunas
+              - generic [ref=f16e115]:
+                - button "Editar" [active] [ref=f16e116]
+                - dialog "Editar niño" [ref=f16e141]:
+                  - generic [ref=f16e142]:
+                    - button "Cancelar" [ref=f16e143]
+                    - generic [ref=f16e144]: Editar niño
+                    - button "Guardar" [ref=f16e145]
+                  - generic [ref=f16e146]:
+                    - generic [ref=f16e147]:
+                      - generic [ref=f16e148]: NOMBRE COMPLETO
+                      - textbox "NOMBRE COMPLETO" [ref=f16e149]:
+                        - /placeholder: Ej. Martina López
+                        - text: Nena Regresión
+                    - generic [ref=f16e150]:
+                      - generic [ref=f16e151]:
+                        - generic [ref=f16e152]: FECHA DE NACIMIENTO
+                        - textbox "FECHA DE NACIMIENTO" [ref=f16e153]:
+                          - /placeholder: dd/mm/aaaa
+                          - text: 01/01/2023
+                      - generic [ref=f16e154]:
+                        - generic [ref=f16e155]: SALA
+                        - combobox "SALA" [ref=f16e157]:
+                          - option "Estrellas"
+                          - option "Lunas" [selected]
+                          - option "Soles"
+                    - generic [ref=f16e158]:
+                      - generic [ref=f16e159]: ALERGIAS (ETIQUETAS)
+                      - textbox "ALERGIAS (ETIQUETAS)" [ref=f16e160]:
+                        - /placeholder: Ej. Maní, Lactosa
+                    - generic [ref=f16e161]:
+                      - generic [ref=f16e162]: NOTAS MÉDICAS
+                      - textbox "NOTAS MÉDICAS" [ref=f16e163]:
+                        - /placeholder: Indicaciones, medicación, contactos…
+                - button "Archivar" [ref=f16e117]
+            - generic [ref=f16e118]:
+              - generic [ref=f16e119]:
+                - generic [ref=f16e120]: Fecha de nacimiento
+                - generic [ref=f16e121]: 1 ene 2023
+              - generic [ref=f16e122]:
+                - generic [ref=f16e123]: Sala
+                - generic [ref=f16e124]: Lunas
+              - generic [ref=f16e125]:
+                - generic [ref=f16e126]: Ingreso
+                - generic [ref=f16e127]: nov 2026
+          - generic [ref=f16e128]:
+            - link "Resumen del día" [ref=f16e129] [cursor=pointer]:
+              - /url: "#"
+            - generic [ref=f16e133]:
+              - generic [ref=f16e134]: PADRES VINCULADOS
+              - button "Vincular otro padre" [ref=f16e136] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=f16e46] [cursor=pointer]
+  - alert [ref=f16e50]: Nena Regresión

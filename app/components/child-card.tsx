@@ -35,6 +35,7 @@ export function ChildCard({ child }: { child: Child }) {
         <LinkParentChip child={child} />
       ) : (
         <svg
+          aria-hidden="true"
           className="shrink-0"
           width="18"
           height="18"

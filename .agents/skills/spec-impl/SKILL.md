@@ -196,6 +196,13 @@ Once confirmed, follow these rules during the entire implementation:
 - Say: `Step N completed. Could you review the diff and let me know if I continue with Step N+1?`
 - Wait for confirmation before continuing.
 
+**If a step touches the database** (DDL, enums, tables, triggers, RLS/policies, seed — typical of specs in `specs/database/`):
+
+- Do not apply migrations yourself, even if you can see the Supabase MCP. Delegate that step to the `db-migrator` agent as a subagent, passing: the spec path, the exact step(s) from the plan it must cover, and that the report should include migrations applied, mirrors created in `supabase/migrations/`, and verification queries run.
+- Wait for its report. Treat "migrations applied + mirrors created + verification passed" as the completion condition for that step, and summarize the report to the user in your step summary.
+- If the delegation fails or the report shows an unresolved error, stop and show the error. Do not attempt to fix the migration yourself.
+- Keep implementing the rest of the plan yourself (app code, specs bookkeeping, etc.).
+
 **If during the implementation you find an ambiguity** the spec does not resolve:
 
 - Stop.

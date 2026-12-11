@@ -19,6 +19,7 @@ function SunIcon({ size, strokeWidth }: { size: number; strokeWidth: number }) {
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
+      aria-hidden="true"
     >
       <circle cx="12" cy="12" r="4" />
       <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
@@ -64,9 +65,9 @@ export default function LoginPage() {
           omitted per SPEC 03 — single form until real auth exists. */}
       <div className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-[392px]">
-          <h2 className="mb-[6px] font-display font-semibold text-[30px] text-[#3F362E]">
+          <h1 className="mb-[6px] font-display font-semibold text-[30px] text-[#3F362E]">
             Iniciar sesión
-          </h2>
+          </h1>
           <p className="mb-[28px] text-[15px] text-[#94887B]">
             Ingresá para ver el día de hoy.
           </p>

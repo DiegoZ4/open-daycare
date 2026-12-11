@@ -17,11 +17,6 @@ textarea {
   font-family: inherit;
 }
 
-input:focus,
-textarea:focus {
-  outline: none;
-}
-
 ::placeholder {
   color: #B6A99B;
 }

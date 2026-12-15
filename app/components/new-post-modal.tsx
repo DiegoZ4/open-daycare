@@ -33,11 +33,16 @@ export interface NewPostModalProps {
   onClose: () => void;
 }
 
+interface Photo {
+  id: string;
+  url: string;
+}
+
 export function NewPostModal({ onClose }: NewPostModalProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [type, setType] = useState<PostType | null>(null);
   const [text, setText] = useState("");
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<Photo[]>([]);
   const [photoLimitError, setPhotoLimitError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -91,11 +96,15 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
     const dataUrls = await Promise.all(
       files.slice(0, remaining).map((file) => readFileAsDataURL(file)),
     );
-    setPhotos((current) => [...current, ...dataUrls].slice(0, MAX_PHOTOS));
+    const newPhotos: Photo[] = dataUrls.map((url) => ({
+      id: crypto.randomUUID(),
+      url,
+    }));
+    setPhotos((current) => [...current, ...newPhotos].slice(0, MAX_PHOTOS));
   }
 
-  function removePhoto(index: number) {
-    setPhotos((current) => current.filter((_, candidate) => candidate !== index));
+  function removePhoto(id: string) {
+    setPhotos((current) => current.filter((photo) => photo.id !== id));
     setPhotoLimitError(null);
   }
 
@@ -116,7 +125,7 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
         allRoom: allSelected,
         type: type as PostType,
         text,
-        photos,
+        photos: photos.map((photo) => photo.url),
       });
       onClose();
     });
@@ -282,18 +291,18 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
             >
               {photos.map((photo, index) => (
                 <div
-                  key={`${index}-${photo.length}`}
+                  key={photo.id}
                   className="relative w-24 h-24 rounded-[14px] border border-[#ECE0D0] overflow-hidden bg-[#F4ECE1]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={photo}
+                    src={photo.url}
                     alt={`Foto ${index + 1} de la publicación`}
                     className="w-full h-full object-cover"
                   />
                   <button
                     type="button"
-                    onClick={() => removePhoto(index)}
+                    onClick={() => removePhoto(photo.id)}
                     aria-label={`Quitar foto ${index + 1}`}
                     className="absolute top-1 right-1 flex items-center justify-center w-[20px] h-[20px] rounded-full bg-white/90 text-[#3F362E] cursor-pointer"
                   >

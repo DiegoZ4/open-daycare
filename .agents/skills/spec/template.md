@@ -121,6 +121,17 @@ Boolean checklist. Each item can be verified with yes or no.
 - ❌ "No bugs." → not operational.
 - ✅ "Pressing Esc pauses the game and shows the menu." → verifiable, boolean.
 
+**Accessibility criteria for UI specs (WCAG 2.2 AA):** specs that touch visible UI must include boolean accessibility criteria, verified against WCAG 2.2 AA (the current W3C version). Typical items:
+
+- Keyboard operable: open/close/submit without mouse (Tab, Enter, Esc), and focus returns to the trigger element.
+- Focus visible and not obscured (2.4.7 / 2.4.11); no focus traps outside modals.
+- Every input has an associated label (3.3.2); errors are identified in text (3.3.1).
+- Text contrast ≥ 4.5:1 (1.4.3); state never conveyed by color alone (1.4.1).
+- Interactive targets ≥ 24×24 px (2.5.8).
+- Icons/images that convey meaning have an accessible name (1.1.1).
+
+Write them for what the screen actually does, not as a boilerplate list. The `accessibility-checker` agent audits these criteria later, one by one, with evidence.
+
 ---
 
 ## Section 6 — Decisions taken and discarded

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { LinkParentModal } from "@/app/components/link-parent-modal";
 import type { Child } from "@/app/data/children";
 
@@ -8,8 +8,6 @@ import type { Child } from "@/app/data/children";
 // link-parent modal instead of navigating to the profile.
 export function LinkParentChip({ child }: { child: Child }) {
   const [open, setOpen] = useState(false);
-
-  const handleClose = useCallback(() => setOpen(false), []);
 
   return (
     <>
@@ -26,7 +24,7 @@ export function LinkParentChip({ child }: { child: Child }) {
         VINCULAR
       </button>
 
-      {open ? <LinkParentModal child={child} onClose={handleClose} /> : null}
+      {open ? <LinkParentModal child={child} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

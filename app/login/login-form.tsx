@@ -40,10 +40,14 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate={false}>
-      <div className="mb-2 text-[12px] font-bold tracking-[0.7px] text-[#94887B]">
+      <label
+        htmlFor="login-email"
+        className="mb-2 block text-[12px] font-bold tracking-[0.7px] text-[#94887B]"
+      >
         EMAIL
-      </div>
+      </label>
       <input
+        id="login-email"
         type="email"
         required
         autoComplete="email"
@@ -52,10 +56,14 @@ export function LoginForm() {
         className={`${inputClass} mb-[18px]`}
       />
 
-      <div className="mb-2 text-[12px] font-bold tracking-[0.7px] text-[#94887B]">
+      <label
+        htmlFor="login-password"
+        className="mb-2 block text-[12px] font-bold tracking-[0.7px] text-[#94887B]"
+      >
         CONTRASEÑA
-      </div>
+      </label>
       <input
+        id="login-password"
         type="password"
         required
         autoComplete="current-password"
@@ -73,7 +81,9 @@ export function LoginForm() {
       </div>
 
       {error && (
-        <p className="mb-4 text-[13.5px] font-bold text-[#C5503A]">{error}</p>
+        <p role="alert" className="mb-4 text-[13.5px] font-bold text-[#C5503A]">
+          {error}
+        </p>
       )}
 
       <button

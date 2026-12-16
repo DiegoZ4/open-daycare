@@ -176,3 +176,38 @@ export function toISODate(date: Date = new Date()): string {
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
 }
+
+// ============ Feed helpers (SPEC 12) ============
+
+const WEEKDAYS_ES = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+] as const;
+
+/** Today as the feed header renders it: "martes 17 jun". */
+export function todayFeedDateES(date: Date = new Date()): string {
+  return `${WEEKDAYS_ES[date.getDay()]} ${date.getDate()} ${MONTHS_ES[date.getMonth()]}`;
+}
+
+/**
+ * Post timestamp for the feed: "HH:MM" when it is from today, otherwise
+ * the date ("17 jun") — SPEC 12's time rule.
+ */
+export function formatFeedTimeES(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  if (sameDay) {
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+  return `${date.getDate()} ${MONTHS_ES[date.getMonth()]}`;
+}

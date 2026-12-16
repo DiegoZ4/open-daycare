@@ -2,10 +2,11 @@
 
 import { useCallback, useState } from "react";
 import { NewPostModal } from "@/app/components/new-post-modal";
+import type { PostTargetChild } from "@/app/types/feed";
 
 // The sidebar is a server component; this wrapper owns the modal's open
 // state. Replaces the dead "Nueva publicación" link from the comps.
-export function NewPostButton() {
+export function NewPostButton({ targetChildren }: { targetChildren: PostTargetChild[] }) {
   const [open, setOpen] = useState(false);
 
   const handleClose = useCallback(() => setOpen(false), []);
@@ -32,7 +33,9 @@ export function NewPostButton() {
         Nueva publicación
       </button>
 
-      {open ? <NewPostModal onClose={handleClose} /> : null}
+      {open ? (
+        <NewPostModal targetChildren={targetChildren} onClose={handleClose} />
+      ) : null}
     </>
   );
 }

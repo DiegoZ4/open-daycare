@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { createPost } from "@/app/actions/feed";
-import { children } from "@/app/data/children";
-import { POST_TYPES, type PostType } from "@/app/data/feed";
+import { attachPhotos, createPost, deletePost, updatePost } from "@/app/actions/feed";
+import { createClient } from "@/utils/supabase/client";
+import {
+  POST_TYPES,
+  type PostTargetChild,
+  type PostType,
+} from "@/app/types/feed";
 
 const LABEL_CLASS = "block text-[12px] font-extrabold tracking-[0.7px] text-[#94887B] mb-[10px]";
 const ERROR_CLASS = "mt-[6px] mb-0 text-[12.5px] font-bold text-[#D9583C]";
 const MAX_PHOTOS = 4;
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB per photo (SPEC 12)
 
 interface FormErrors {
   para?: string;
@@ -15,41 +20,58 @@ interface FormErrors {
   text?: string;
 }
 
-/** "Mateo Fernández" → "Mateo", as the comp's PARA chips render. */
-function firstName(name: string): string {
-  return name.split(" ")[0] ?? name;
+// A photo in the modal. Existing ones (edit mode) carry their post_photos id
+// and a signed URL for the preview; newly picked ones carry the File — the
+// browser uploads it after the server action returns the paths (SPEC 12,
+// flow steps 2–3).
+interface ModalPhoto {
+  id: string; // existing: DB id; new: local uuid
+  url: string; // signed URL (existing) or local object URL (new)
+  file?: File; // set only for newly picked photos
 }
 
-function readFileAsDataURL(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
+/** Preloaded data when the modal opens in edit mode (SPEC 12). */
+export interface EditablePost {
+  id: string;
+  type: PostType;
+  body: string;
+  childIds: string[];
+  photos: { id: string; url: string }[];
 }
 
 export interface NewPostModalProps {
+  targetChildren: PostTargetChild[];
+  initialPost?: EditablePost;
   onClose: () => void;
 }
 
-interface Photo {
-  id: string;
-  url: string;
-}
-
-export function NewPostModal({ onClose }: NewPostModalProps) {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [type, setType] = useState<PostType | null>(null);
-  const [text, setText] = useState("");
-  const [photos, setPhotos] = useState<Photo[]>([]);
+export function NewPostModal({ targetChildren, initialPost, onClose }: NewPostModalProps) {
+  // Stale childIds (a tagged child that left the daycare) are dropped: the
+  // chips list is the source of truth for the tagging universe.
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => {
+    if (!initialPost) return [];
+    const known = new Set(targetChildren.map((child) => child.id));
+    return initialPost.childIds.filter((id) => known.has(id));
+  });
+  const [type, setType] = useState<PostType | null>(initialPost?.type ?? null);
+  const [text, setText] = useState(initialPost?.body ?? "");
+  const [photos, setPhotos] = useState<ModalPhoto[]>(
+    () =>
+      initialPost?.photos.map((photo) => ({
+        id: photo.id,
+        url: photo.url,
+      })) ?? [],
+  );
   const [photoLimitError, setPhotoLimitError] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [pending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
   // dragenter/leave fire for nested elements; a counter avoids flicker.
   const dragDepth = useRef(0);
+  // Object URLs of the new-photo previews, revoked when the modal goes away.
+  const photoUrlsRef = useRef<string[]>([]);
 
   // Esc closes the modal, discarding whatever was typed.
   useEffect(() => {
@@ -60,7 +82,16 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const allSelected = selectedIds.length === children.length;
+  useEffect(() => {
+    // Capture the holder so the cleanup revokes every URL created while the
+    // modal was open (previews are local object URLs, SPEC 12).
+    const urls = photoUrlsRef;
+    return () => {
+      for (const url of urls.current) URL.revokeObjectURL(url);
+    };
+  }, []);
+
+  const allSelected = targetChildren.length > 0 && selectedIds.length === targetChildren.length;
 
   function toggleChild(id: string) {
     setSelectedIds((current) =>
@@ -69,8 +100,8 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
     clearError("para");
   }
 
-  function toggleAllRoom() {
-    setSelectedIds(allSelected ? [] : children.map((child) => child.id));
+  function toggleAllDaycare() {
+    setSelectedIds(allSelected ? [] : targetChildren.map((child) => child.id));
     clearError("para");
   }
 
@@ -78,34 +109,62 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
-  async function addFiles(fileList: FileList | File[]) {
+  function addFiles(fileList: FileList | File[]) {
     const files = Array.from(fileList).filter((file) => file.type.startsWith("image/"));
     if (files.length === 0) return;
 
     const remaining = MAX_PHOTOS - photos.length;
-    if (remaining <= 0) {
-      setPhotoLimitError("Podés agregar hasta 4 fotos.");
-      return;
-    }
-    if (files.length > remaining) {
+    const valid = files.filter((file) => file.size <= MAX_FILE_BYTES);
+
+    // Both limits speak Spanish (SPEC 12): size wins when both apply.
+    if (valid.length < files.length) {
+      setPhotoLimitError("La foto supera los 5 MB.");
+    } else if (files.length > remaining || remaining <= 0) {
       setPhotoLimitError("Podés agregar hasta 4 fotos.");
     } else {
       setPhotoLimitError(null);
     }
 
-    const dataUrls = await Promise.all(
-      files.slice(0, remaining).map((file) => readFileAsDataURL(file)),
-    );
-    const newPhotos: Photo[] = dataUrls.map((url) => ({
-      id: crypto.randomUUID(),
-      url,
-    }));
-    setPhotos((current) => [...current, ...newPhotos].slice(0, MAX_PHOTOS));
+    const accepted = valid.slice(0, Math.max(remaining, 0));
+    if (accepted.length === 0) return;
+
+    const newPhotos: ModalPhoto[] = accepted.map((file) => {
+      const url = URL.createObjectURL(file);
+      photoUrlsRef.current.push(url);
+      return { id: crypto.randomUUID(), file, url };
+    });
+    setPhotos((current) => [...current, ...newPhotos]);
   }
 
   function removePhoto(id: string) {
     setPhotos((current) => current.filter((photo) => photo.id !== id));
     setPhotoLimitError(null);
+  }
+
+  /**
+   * Direct upload of the newly picked files, one per path, and the
+   * post_photos rows afterwards. `uploaded` fills up as files reach
+   * Storage, so the caller can remove them on any failure (SPEC 12 flow
+   * step 4) — including an attachPhotos failure.
+   */
+  async function uploadNewPhotos(
+    postId: string,
+    uploadPaths: string[],
+    newPhotos: (ModalPhoto & { file: File })[],
+    positionBase: number,
+    uploaded: { path: string; position: number }[],
+  ): Promise<void> {
+    const supabase = createClient();
+    for (const [index, photo] of newPhotos.entries()) {
+      const { error } = await supabase.storage
+        .from("post-photos")
+        .upload(uploadPaths[index], photo.file, {
+          contentType: photo.file.type,
+        });
+      if (error) throw error;
+      uploaded.push({ path: uploadPaths[index], position: positionBase + index });
+    }
+    await attachPhotos(postId, uploaded);
   }
 
   function handlePublish() {
@@ -119,16 +178,121 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
       return;
     }
 
+    // Client-side echo of the server's hard photo-consent block (the action
+    // re-validates it, SPEC 12): photos (existing kept + new) + a tagged
+    // child without consent must not reach the publish flow at all.
+    const willTag = allSelected
+      ? targetChildren
+      : targetChildren.filter((child) => selectedIds.includes(child.id));
+    const noConsent = willTag.filter((child) => !child.photoConsent);
+    if (photos.length > 0 && noConsent.length > 0) {
+      const names = noConsent.map((child) => child.name).join(", ");
+      setPublishError(
+        noConsent.length === 1
+          ? `No podés publicar fotos: ${names} no tiene consentimiento de fotos.`
+          : `No podés publicar fotos: ${names} no tienen consentimiento de fotos.`,
+      );
+      return;
+    }
+
+    setPublishError(null);
     startTransition(async () => {
-      await createPost({
+      try {
+        if (initialPost) {
+          await publishEdit(initialPost);
+        } else {
+          await publishCreate();
+        }
+        onClose();
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "No se pudo publicar la publicación.";
+        setPublishError(message);
+      }
+    });
+  }
+
+  async function publishCreate() {
+    const files = photos as (ModalPhoto & { file: File })[];
+    const uploaded: { path: string; position: number }[] = [];
+    let postId: string | null = null;
+    try {
+      const { postId: createdId, uploadPaths } = await createPost({
         childIds: selectedIds,
-        allRoom: allSelected,
+        allDaycare: allSelected,
         type: type as PostType,
         text,
-        photos: photos.map((photo) => photo.url),
+        photoFiles: files.map((photo) => ({
+          name: photo.file.name,
+          type: photo.file.type,
+        })),
       });
-      onClose();
-    });
+      postId = createdId;
+
+      await uploadNewPhotos(postId, uploadPaths, files, 0, uploaded);
+    } catch (error) {
+      // Compensate (SPEC 12, flow step 4): once the post row exists, any
+      // failure removes it again — deletePost also clears the files already
+      // uploaded to the post's prefix. No orphans, no half posts.
+      if (postId) {
+        try {
+          await deletePost(postId);
+        } catch (cleanupError) {
+          console.error("[publishCreate] cleanup failed:", cleanupError);
+        }
+      }
+      throw error;
+    }
+  }
+
+  async function publishEdit(initialPost: EditablePost) {
+    // Kept photos are the ones without a fresh File; new ones ride in order
+    // after them (the action renumbers the kept ones first).
+    const keptPhotoIds = photos.filter((photo) => !photo.file).map((photo) => photo.id);
+    const newPhotos = photos.filter(
+      (photo): photo is ModalPhoto & { file: File } => Boolean(photo.file),
+    );
+    const supabase = createClient();
+    const uploaded: { path: string; position: number }[] = [];
+    try {
+      const { uploadPaths } = await updatePost(
+        initialPost.id,
+        {
+          childIds: selectedIds,
+          allDaycare: allSelected,
+          type: type as PostType,
+          text,
+          photoFiles: newPhotos.map((photo) => ({
+            name: photo.file.name,
+            type: photo.file.type,
+          })),
+        },
+        keptPhotoIds,
+      );
+
+      await uploadNewPhotos(
+        initialPost.id,
+        uploadPaths,
+        newPhotos,
+        keptPhotoIds.length,
+        uploaded,
+      );
+    } catch (error) {
+      // Edit compensation: the post itself is already updated, so only the
+      // files this attempt uploaded get removed — the kept photos stay.
+      if (uploaded.length > 0) {
+        try {
+          await supabase.storage
+            .from("post-photos")
+            .remove(uploaded.map((upload) => upload.path));
+        } catch (cleanupError) {
+          console.error("[publishEdit] cleanup failed:", cleanupError);
+        }
+      }
+      throw error;
+    }
   }
 
   return (
@@ -158,7 +322,7 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
             id="new-post-modal-title"
             className="font-display font-semibold text-[18px] text-[#3F362E]"
           >
-            Nueva publicación
+            {initialPost ? "Editar publicación" : "Nueva publicación"}
           </span>
           <button
             type="button"
@@ -166,11 +330,17 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
             disabled={pending}
             className="text-[#D9583C] font-extrabold text-[15px] disabled:opacity-60 cursor-pointer"
           >
-            Publicar
+            {initialPost ? "Guardar" : "Publicar"}
           </button>
         </div>
 
         <div className="p-6 px-[26px]">
+          {publishError ? (
+            <p className={`${ERROR_CLASS} mb-[14px]`} role="alert">
+              {publishError}
+            </p>
+          ) : null}
+
           <div
             className={`mb-[22px] rounded-[14px] ${
               errors.para ? "border border-[#D9583C] p-3" : ""
@@ -178,7 +348,7 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
           >
             <div className={LABEL_CLASS}>PARA</div>
             <div className="flex flex-wrap gap-[9px]">
-              {children.map((child) => {
+              {targetChildren.map((child) => {
                 const selected = selectedIds.includes(child.id);
                 return (
                   <button
@@ -193,24 +363,27 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
                   >
                     <span
                       className="flex items-center justify-center w-[26px] h-[26px] rounded-full font-display font-semibold text-[13px]"
-                      style={{ backgroundColor: child.avatarBackgroundColor, color: child.avatarTextColor }}
+                      style={{
+                        backgroundColor: child.avatarBackgroundColor,
+                        color: child.avatarTextColor,
+                      }}
                     >
                       {child.initials}
                     </span>
-                    {firstName(child.name)}
+                    {child.name.split(" ")[0] ?? child.name}
                   </button>
                 );
               })}
               <button
                 type="button"
-                onClick={toggleAllRoom}
+                onClick={toggleAllDaycare}
                 className={`py-[6px] px-4 rounded-full font-bold text-[14px] border-[1.5px] cursor-pointer ${
                   allSelected
                     ? "border-[#3F362E] bg-[#3F362E] text-white"
                     : "border-[#ECE0D0] bg-[#FFFDF9] text-[#6E6359]"
                 }`}
               >
-                Toda la sala
+                Toda la guardería
               </button>
             </div>
             {errors.para ? <p className={ERROR_CLASS}>{errors.para}</p> : null}
@@ -268,7 +441,9 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
           <div>
             <div className={LABEL_CLASS}>FOTOS</div>
             {/* Drop zone: thumbs + "Agregar" tile. dragenter/leave counter
-                keeps the highlight stable over nested elements. */}
+                keeps the highlight stable over nested elements. In edit mode
+                existing photos show their signed URL and quitting one only
+                unselects it — the action removes row + file on save. */}
             <div
               className="flex flex-wrap gap-3"
               onDragEnter={(event) => {
@@ -286,7 +461,7 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
                 event.preventDefault();
                 dragDepth.current = 0;
                 setDragging(false);
-                void addFiles(event.dataTransfer.files);
+                addFiles(event.dataTransfer.files);
               }}
             >
               {photos.map((photo, index) => (
@@ -350,9 +525,14 @@ export function NewPostModal({ onClose }: NewPostModalProps) {
               type="file"
               accept="image/*"
               multiple
-              className="hidden"
+              tabIndex={-1}
+              // sr-only (not display:none): some browsers ignore a programmatic
+              // .click() on a display:none file input, so the "Agregar" tile
+              // would never open the picker.
+              className="sr-only"
+              aria-label="Agregar fotos"
               onChange={(event) => {
-                if (event.target.files) void addFiles(event.target.files);
+                if (event.target.files) addFiles(event.target.files);
                 event.target.value = ""; // allows re-selecting the same file
               }}
             />

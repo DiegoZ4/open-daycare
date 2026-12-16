@@ -3,6 +3,7 @@ import { SidebarNav } from "@/app/components/sidebar-nav";
 import { NewPostButton } from "@/app/components/new-post-button";
 import { SidebarLogout } from "@/app/components/sidebar-logout";
 import type { Profile } from "@/app/(staff)/auth-guard";
+import type { PostTargetChild } from "@/app/types/feed";
 
 // Spanish UI labels for the user_role enum values (DB keeps English enums).
 const ROLE_LABELS: Record<Profile["role"], string> = {
@@ -16,7 +17,13 @@ function initialsOf(fullName: string): string {
   return parts.map((part) => part.charAt(0).toUpperCase()).join("");
 }
 
-export function Sidebar({ profile }: { profile: Profile }) {
+export function Sidebar({
+  profile,
+  targetChildren,
+}: {
+  profile: Profile;
+  targetChildren: PostTargetChild[];
+}) {
   return (
     <aside className="hidden lg:flex w-[248px] shrink-0 flex-col bg-[#FFFDF9] border-r border-[#ECE0D0] py-6 px-4 sticky top-0 h-screen">
       <Link href="/" className="flex items-center gap-[11px] px-2 pt-1 pb-[22px]">
@@ -44,7 +51,7 @@ export function Sidebar({ profile }: { profile: Profile }) {
           </div>
         </div>
       </Link>
-      <NewPostButton />
+      <NewPostButton targetChildren={targetChildren} />
       <SidebarNav />
       <div className="mt-[10px] border-t border-[#ECE0D0] pt-[14px]">
         <div className="flex items-center gap-[11px] py-[6px] px-2">

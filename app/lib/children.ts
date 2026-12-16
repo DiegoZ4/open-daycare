@@ -34,12 +34,15 @@ export type ChildRow = {
 
 export type Room = { id: string; name: string };
 
-const CHILD_SELECT =
-  "id, room_id, full_name, birth_date, enrolled_at, medical_notes, allergy_tags, status, rooms(name)";
+const CHILD_SELECT = "id, room_id, full_name, birth_date, enrolled_at, medical_notes, allergy_tags, status, rooms(name)";
+// Exported for the feed's tagged-children query (SPEC 12 reuses this row
+// shape; the module keeps the children data layer).
+export { CHILD_SELECT };
 
 // Deterministic palette index from the id, so a child keeps the same avatar
-// colors regardless of list order (SPEC 10 decision).
-function paletteIndexForId(id: string): number {
+// colors regardless of list order (SPEC 10 decision). Exported for the feed's
+// PARA chips (SPEC 12), so both lists render identical avatars.
+export function paletteIndexForId(id: string): number {
   let hash = 0;
   for (let index = 0; index < id.length; index += 1) {
     hash = (hash * 31 + id.charCodeAt(index)) % 100000;
@@ -149,7 +152,7 @@ async function loadParentsByChild(
   return byChild;
 }
 
-function childFromRow(row: ChildRow, parents: Parent[] = []): Child {
+export function childFromRow(row: ChildRow, parents: Parent[] = []): Child {
   const avatar = avatarForIndex(paletteIndexForId(row.id));
   const activeCount = parents.filter((parent) => parent.status === "active").length;
   return {

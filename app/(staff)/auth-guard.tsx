@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { Sidebar } from "@/app/components/sidebar";
 import { TopBar } from "@/app/components/top-bar";
+import { getFeedTargetChildren } from "@/app/lib/feed";
 import { createClient } from "@/utils/supabase/server";
 
 // Profile consumed by the staff shell (SPEC 09). Built from public.users
@@ -69,14 +70,18 @@ async function getProfile(): Promise<Profile | null> {
 // a runtime API under cacheComponents, so it must not block the prerendered
 // shell. Unauthenticated users get redirected at request time.
 export async function AuthGuard({ children }: { children: ReactNode }) {
-  const profile = await getProfile();
+  const [profile, targetChildren] = await Promise.all([
+    getProfile(),
+    getFeedTargetChildren(),
+  ]);
   if (!profile) {
     redirect("/login");
   }
 
   return (
     <>
-      <Sidebar profile={profile} />
+      {/* The publish modal's PARA chips (SPEC 12) ride along with the shell. */}
+      <Sidebar profile={profile} targetChildren={targetChildren} />
       <TopBar />
       <main className="min-w-0 flex-1 lg:h-screen lg:overflow-y-auto">
         {children}

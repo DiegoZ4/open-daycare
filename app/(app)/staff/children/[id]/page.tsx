@@ -14,7 +14,7 @@ const PARENT_STATUS_CHIP: Record<Parent["status"], { label: string; chipClass: s
 };
 
 export async function generateMetadata(
-  props: PageProps<"/children/[id]">,
+  props: PageProps<"/staff/children/[id]">,
 ): Promise<Metadata> {
   const { id } = await props.params;
   // Same cached fetch as the page (React.cache dedupes it per request).
@@ -27,7 +27,7 @@ export async function generateMetadata(
 // opts the segment out of instant-navigation validation.
 export const instant = false;
 
-export default async function ChildProfilePage(props: PageProps<"/children/[id]">) {
+export default async function ChildProfilePage(props: PageProps<"/staff/children/[id]">) {
   const { id } = await props.params;
   // Real child by UUID (SPEC 10). Unknown ids — old mock slugs included —
   // answer null inside getChildById and fall into notFound().
@@ -46,7 +46,7 @@ export default async function ChildProfilePage(props: PageProps<"/children/[id]"
   return (
     <div className="mx-auto w-full max-w-[820px] pt-[34px] px-4 pb-20 lg:px-10">
       <Link
-        href="/children"
+        href="/staff/children"
         className="flex items-center gap-[7px] text-[#94887B] font-bold text-[14px] mb-5"
       >
         <svg

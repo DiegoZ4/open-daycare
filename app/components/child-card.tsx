@@ -9,7 +9,7 @@ const chipClass = "shrink-0 text-[11px] font-extrabold py-[5px] px-[9px] rounded
 export function ChildCard({ child }: { child: Child }) {
   return (
     <Link
-      href={`/children/${child.id}`}
+      href={`/staff/children/${child.id}`}
       className="flex items-center gap-[14px] min-w-0 bg-[#FFFDF9] border border-[#ECE0D0] rounded-[18px] p-4 shadow-[0_4px_14px_-12px_rgba(120,90,60,0.5)] transition duration-150 hover:border-[#F2A78E] hover:-translate-y-[2px]"
     >
       <div

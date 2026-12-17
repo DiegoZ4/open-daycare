@@ -1,5 +1,7 @@
 # SPEC 12 — Publicaciones reales: CRUD de posts en Supabase con fotos en Storage
 
+> **Nota (2026-12-17):** tras el change de OpenSpec `separate-staff-family-panels`, el feed vive en `/staff` (staff) y `/family` (familias, mismo `FeedView` con RLS), y las acciones de `app/actions/feed.ts` revalidan ambos paths; el estado intermedio "parent entra a `/`" que este spec describe fue reemplazado por el gate por rol. El contrato vigente de routing está en `openspec/specs/role-based-routing/spec.md`.
+
 > **Status:** Implementado
 > **Depends on:** SPEC 06, SPEC 09, tablas `daycares`, `users`, `rooms`, `children` ya migradas
 > **Date:** 2026-12-15

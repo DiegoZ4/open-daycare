@@ -217,7 +217,8 @@ export async function createPost(
     (file, index) => `${daycareId}/${post.id}/${index}.${extensionFor(file)}`,
   );
 
-  revalidatePath("/");
+  revalidatePath("/staff");
+  revalidatePath("/family");
   return { postId: post.id, uploadPaths };
 }
 
@@ -257,7 +258,8 @@ export async function attachPhotos(
     throw new Error("No se pudieron guardar las fotos.");
   }
 
-  revalidatePath("/");
+  revalidatePath("/staff");
+  revalidatePath("/family");
 }
 
 /**
@@ -396,7 +398,8 @@ export async function updatePost(
       `${daycareId}/${postId}/${newBase + index}.${extensionFor(file)}`,
   );
 
-  revalidatePath("/");
+  revalidatePath("/staff");
+  revalidatePath("/family");
   return { uploadPaths };
 }
 
@@ -454,5 +457,6 @@ export async function deletePost(postId: string): Promise<void> {
     throw new Error("No se pudo borrar la publicación.");
   }
 
-  revalidatePath("/");
+  revalidatePath("/staff");
+  revalidatePath("/family");
 }

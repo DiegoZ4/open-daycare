@@ -1,6 +1,6 @@
 // SPEC 12: real feed types. Replaces the SPEC 06 mock data (app/data/feed.ts):
 // posts live in the DB now and the feed server component maps rows to these
-// shapes (app/(staff)/page.tsx). No generated Database types yet — same
+// shapes (app/(app)/staff/page.tsx). No generated Database types yet — same
 // approach as SPEC 09/10.
 import type { Child } from "@/app/data/children";
 

@@ -60,7 +60,7 @@ export async function addChild(input: ChildFormInput): Promise<string> {
     );
   }
 
-  revalidatePath("/children");
+  revalidatePath("/staff/children");
   return data.id;
 }
 
@@ -85,8 +85,8 @@ export async function updateChild(id: string, input: ChildFormInput): Promise<vo
     throw new Error("No se pudo actualizar el niño.");
   }
 
-  revalidatePath("/children");
-  revalidatePath(`/children/${id}`);
+  revalidatePath("/staff/children");
+  revalidatePath(`/staff/children/${id}`);
 }
 
 /**
@@ -107,8 +107,8 @@ export async function archiveChild(id: string): Promise<void> {
     throw new Error("No se pudo archivar el niño.");
   }
 
-  revalidatePath("/children");
-  redirect("/children");
+  revalidatePath("/staff/children");
+  redirect("/staff/children");
 }
 
 // Input the link-parent modal sends after client-side validation.
@@ -269,7 +269,7 @@ export async function linkParent(
     }
   }
 
-  revalidatePath("/children");
-  revalidatePath(`/children/${childId}`);
+  revalidatePath("/staff/children");
+  revalidatePath(`/staff/children/${childId}`);
   return { ok: true, code: insertedCode };
 }

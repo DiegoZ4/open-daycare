@@ -10,7 +10,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Proyecto
 
-- **OpenDayCare**: web para guarderías con UI en español (lado staff y lado familias). Hoy es el scaffold inicial de create-next-app; el desarrollo se guía por los diseños de `references/`.
+- **OpenDayCare**: web para guarderías con UI en español (lado staff y lado familias). Auth, RLS, niños y feed ya funcionan contra Supabase; el desarrollo se guía por los diseños de `references/` y el flujo de specs.
+- **Routing por roles:** el shell vive en `app/(app)/` con un solo layout; el staff navega en `/staff/*` (feed `/staff`, niños `/staff/children`), las familias en `/family/*` (feed `/family`, placeholders `/family/day-summary` y `/family/account`), y `/` re-rutea por rol (sin sesión → `/login`, parent → `/family`, admin/staff → `/staff`). Gates por rol en `app/(app)/{staff,family}/layout.tsx`; ver `openspec/specs/role-based-routing/spec.md`.
 - Fuente de verdad del diseño: `references/pantallas/*.dc.html` — mockups HTML estáticos navegables (se enlazan entre sí; ábrelos directo en el navegador). Capturas en `references/screenshots/`. Copy en español rioplatense (voseo: "Compartí…").
 - `references/` es material de diseño, no código del proyecto: no refactorizar ni "arreglar" sus archivos.
 
@@ -39,7 +40,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Supabase
 
-- Backend del proyecto. El schema de referencia vive en `C:\Diego\OpenCode\07-DB-Schema` (material externo, solo lectura): **no está implementado todavía** en la base, se crea siguiendo esa referencia.
+- Backend del proyecto. El schema de referencia vive en `C:\Diego\OpenCode\07-DB-Schema` (material externo, solo lectura): ya está implementado vía migraciones (ver `supabase/migrations/` y `specs/database/`); usalo como referencia para tablas nuevas.
 - Skill `supabase` instalada en `.agents/skills/supabase/`: cargarla SIEMPRE antes de cualquier tarea que toque Supabase (DB, Auth, RLS, Storage, Edge Functions, Realtime, migraciones, debugging de errores HTTP/Postgres/RLS).
 - Reglas clave que aplica la skill (no reinventar):
   - RLS habilitado en todas las tablas de schemas expuestos (`public` por defecto).
@@ -55,7 +56,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   - `utils/supabase/client.ts` — `createClient()` para Componentes de cliente (browser client).
   - `utils/supabase/proxy.ts` — `updateSession(request)`: refresca los tokens de auth en cada request; lo invoca `proxy.ts` en la raíz (Next 16 renombró `middleware.ts` a `proxy.ts`; no crear archivos `middleware.ts`).
 - Credenciales en `.env.local`: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (solo publishable key, nunca `service_role`).
-- Al momento no hay tablas implementadas ni auth conectado: los redirects de rutas protegidas quedan pendientes en `utils/supabase/proxy.ts` hasta que una spec los defina.
+- Auth ya está conectado (SPEC 09): login real, activación de cuentas (SPEC 11) y redirects de rutas protegidas activos en `utils/supabase/proxy.ts` (check optimista por cookies; el gate real corre server-side en `app/(app)/`).
 
 ## Skills instaladas
 
@@ -68,14 +69,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Toda migración se aplica al proyecto remoto vía MCP `apply_migration` (queda en el historial del proyecto, visible en Dashboard) **y además** se crea su archivo espejo en `supabase/migrations/<timestamp>_<name>.sql` con el SQL idéntico al aplicado, para versionar el esquema en el repo. Nunca solo una de las dos cosas.
 - El timestamp del archivo sigue el formato `YYYYMMDDHHMMSS` y coincide con el de la migración remota (lo devuelve `list_migrations`).
 - DDL y datos van en migraciones separadas (ej. `create_daycares_table` + `seed_daycares`).
-- RLS se habilita en toda tabla de `public` desde su propia migración; las policies se diseñan en la spec correspondiente (hoy: deny-all hasta tener auth).
+- RLS se habilita en toda tabla de `public` desde su propia migración; las policies se diseñan en la spec correspondiente (base deny-all + policies por rol según cada spec).
 - `execute_sql` es solo para queries y verificación, nunca para DDL (no deja historial de migraciones).
 
 ## Spec Drive Development
 
 Flujo por pantalla: `/spec` (crear) → `/spec-impl` (implementar) → `/spec-verifier` (verificar y marcar checks).
 
-- **Ubicación de specs:** los specs de UI van en `specs/` (raíz) y los de base de datos en `specs/database/`. La numeración es global y continua: el número de un spec nuevo siempre es el más alto + 1, sin importar la carpeta (hoy: `01`–`06` en raíz, `07`–`08` en `specs/database/`).
+- **Ubicación de specs:** los specs de UI van en `specs/` (raíz) y los de base de datos en `specs/database/`. La numeración es global y continua: el número de un spec nuevo siempre es el más alto + 1, sin importar la carpeta (hoy: `01`–`06` y `09`–`12` en raíz, `07`–`08` en `specs/database/`).
 
 - /spec Usaremos esta habilidad para crear las especificaciones.
 - /spec-impl Usaremos esta skill para hacer las implementaciones. Cuando un paso del plan toca la base de datos (DDL, seed, RLS, policies, triggers), delega ese paso en el agente `db-migrator`.

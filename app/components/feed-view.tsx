@@ -5,7 +5,11 @@ import { initialsFromName } from "@/app/data/children";
 import { getFeedData, getFeedTargetChildren } from "@/app/lib/feed";
 import { todayFeedDateES } from "@/app/lib/date";
 
-export default function Home() {
+// Shared feed view (role-based-routing): rendered by both /staff and
+// /family. The data layer (getFeedData) relies on RLS, so a staff member
+// sees the whole daycare feed while a parent only sees the posts tagged to
+// their linked children — same interface, role-scoped data.
+export function FeedView() {
   return (
     // The feed depends on the session (cookies + DB reads), so the content
     // streams at request time inside Suspense — the AuthGuard pattern

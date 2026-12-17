@@ -1,5 +1,7 @@
 # SPEC 09 — Auth real (email + contraseña) y protección de rutas
 
+> **Nota (2026-12-17):** el change de OpenSpec `separate-staff-family-panels` reestructuró el routing por roles: las URLs del staff viven hoy en `/staff/*` y las de familias en `/family/*`, con el guard movido a `app/(app)/layout.tsx` y gates por rol en `app/(app)/{staff,family}/layout.tsx`. Las URLs y rutas que este spec menciona (`/` como feed, `/children`, `app/(staff)/`) describen el estado histórico de su implementación; el contrato vigente está en `openspec/specs/role-based-routing/spec.md`. Los redirects de `/login` y `/activate-account` siguen yendo a `/`, que hoy re-rutea por rol.
+
 > **Estado:** Implementado
 > **Depends on:** SPEC 07, SPEC 08 (daycares + users en la base, con usuarios seed), SPEC 03 (pantallas `/login` y `/activate-account`)
 > **Fecha:** 2026-11-27

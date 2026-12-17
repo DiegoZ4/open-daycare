@@ -1,5 +1,7 @@
 # SPEC 10 — Mantenimiento de niños con datos reales (rooms + children en Supabase)
 
+> **Nota (2026-12-17):** tras el change de OpenSpec `separate-staff-family-panels`, las URLs de este spec viven hoy con prefijo de staff: listado `/staff/children` y perfil `/staff/children/[id]`; `/children` ya no sirve páginas (404). El contrato vigente de routing está en `openspec/specs/role-based-routing/spec.md`.
+
 > **Estado:** Implementado
 > **Depends on:** SPEC 07, SPEC 08 (daycares + users seed), SPEC 09 (auth real y guard de rutas), SPEC 04 (modal de alta/edición)
 > **Fecha:** 2026-11-28

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SidebarNav } from "@/app/components/sidebar-nav";
 import { NewPostButton } from "@/app/components/new-post-button";
 import { SidebarLogout } from "@/app/components/sidebar-logout";
-import type { Profile } from "@/app/(staff)/auth-guard";
+import type { Profile } from "@/app/(app)/auth-guard";
 import type { PostTargetChild } from "@/app/types/feed";
 
 // Spanish UI labels for the user_role enum values (DB keeps English enums).
@@ -51,8 +51,12 @@ export function Sidebar({
           </div>
         </div>
       </Link>
-      <NewPostButton targetChildren={targetChildren} />
-      <SidebarNav />
+      {/* Publishing is a staff/admin affordance; parents never see it
+          (role-based-routing spec). */}
+      {profile.role !== "parent" ? (
+        <NewPostButton targetChildren={targetChildren} />
+      ) : null}
+      <SidebarNav role={profile.role} />
       <div className="mt-[10px] border-t border-[#ECE0D0] pt-[14px]">
         <div className="flex items-center gap-[11px] py-[6px] px-2">
           {profile.avatarUrl ? (
